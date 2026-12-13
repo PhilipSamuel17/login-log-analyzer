@@ -4,9 +4,13 @@
 #include <string>
 
 int main() {
-    std::ifstream log("logins.txt");
+    std::string filename;
+    std::cout << "Enter the log filename: ";
+    std::getline(std::cin, filename);
+
+    std::ifstream log(filename);
     if (!log) {
-        std::cerr << "Could not open logins.txt\n";
+        std::cerr << "Could not open: " << filename << '\n';
         return 1;
     }
 
