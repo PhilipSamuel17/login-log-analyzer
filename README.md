@@ -11,6 +11,7 @@ Run these commands from the project folder:
 
     g++ -std=c++17 -Wall -Wextra main.cpp -o analyzer
     ./analyzer
+    When prompted, type logins.txt and press Enter.
 
 ## Example output
 
