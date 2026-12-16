@@ -3,41 +3,52 @@
 #include <map>
 #include <string>
 
-int analyzeLog(const std::string& filename) {
-        std::ifstream log(filename);
-    if (!log) {
-        std::cerr << "Could not open: " << filename << '\n';
-        return 1;
-    }
-
-    std::string user, result;
-    int successes = 0, failures = 0;
+struct LogResult {
+    bool opened = false;
+    int successful = 0;
+    int failed = 0;
     std::map<std::string, int> failuresByUser;
+};
 
-    while (log >> user >> result) {
-        if (result == "OK") {
-            ++successes;
-        } else if (result == "FAIL") {
-            ++failures;
-            ++failuresByUser[user];
+LogResult analyzeLog(const std::string& filename) {
+    LogResult totals;
+    std::ifstream log(filename);
+    if (!log) {
+        return totals;
+    }
+    totals.opened = true;
+
+    std::string user, status;
+    while (log >> user >> status) {
+        if (status == "OK") {
+            ++totals.successful;
+        } else if (status == "FAIL") {
+            ++totals.failed;
+            ++totals.failuresByUser[user];
         }
     }
 
-    std::cout << "Successful logins: " << successes << '\n';
-    std::cout << "Failed logins: " << failures << '\n';
-
-    for (const auto& [name, count] : failuresByUser) {
-        if (count >= 3) {
-            std::cout << "Alert: " << name << " failed "
-                      << count << " times\n";
-        }
-    }
-
-    return 0;
+    return totals;
 }
+
 int main() {
     std::string filename;
     std::cout << "Enter the log filename: ";
     std::getline(std::cin, filename);
-    return analyzeLog(filename);
+
+    LogResult totals = analyzeLog(filename);
+    if (!totals.opened) {
+        std::cerr << "Could not open: " << filename << '\n';
+        return 1;
+    }
+
+    std::cout << "Successful logins: " << totals.successful << '\n';
+    std::cout << "Failed logins: " << totals.failed << '\n';
+    for (const auto& [name, count] : totals.failuresByUser) {
+        if (count >= 3) {
+            std::cout << "Alert: " << name << " failed " << count << " times\n";
+        }
+    }
+
+    return 0;
 }
